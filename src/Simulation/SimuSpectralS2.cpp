@@ -235,7 +235,7 @@ namespace gstlrn
   void SimuSpectralS2::_compute(
     Db* db,
     const VectorBool& activeArray,
-    VectorVectorDouble& tab)
+    MatrixDense& tab)
   {
     auto nech = db->getNSample();
 
@@ -353,7 +353,7 @@ namespace gstlrn
                 {
                   for (Id iech = 0; iech < nech; iech++)
                     if (activeArray[iech])
-                      tab[0][iech] +=
+                      tab(iech, 0) +=
                         fac * Plm[iech] * cos(s * m * phi[iech] + getPhi(jk));
                   jk++;
                 }
@@ -365,7 +365,10 @@ namespace gstlrn
     }
 
     // Normalize
-    tab[0] *= sqrt(2. / nb);
+    for (Id i = 0; i < tab.getNRows(); ++i)
+    {
+      tab(i, 0) *= std::sqrt(2. / nb);
+    }
   }
 
 } // namespace gstlrn

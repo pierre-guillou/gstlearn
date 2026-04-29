@@ -775,7 +775,7 @@ namespace gstlrn
   void CalcSimuFFT::_compute(
     Db* db,
     const VectorBool& activeArray,
-    VectorVectorDouble& tab)
+    MatrixDense& tab)
   {
     DECLARE_UNUSED(db);
 
@@ -796,7 +796,7 @@ namespace gstlrn
           Id jx = ix + _shift[0];
           Id jy = iy + _shift[1];
           Id jz = iz + _shift[2];
-          tab[0][ecr] = _u[IND(jx, jy, jz)];
+          tab(ecr, 0) = _u[IND(jx, jy, jz)];
         }
   }
 

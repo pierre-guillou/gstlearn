@@ -114,8 +114,8 @@ namespace gstlrn
 
   bool ACalcSimuGaussian::_run()
   {
-    VectorVectorDouble tabOut;
-    VectorVectorDouble tabIn;
+    MatrixDense tabOut;
+    MatrixDense tabIn;
     VectorBool activeOut;
     VectorBool activeIn;
     _allocateForOneSimulation(getDbout(), getNVar(), activeOut, tabOut);
@@ -126,9 +126,8 @@ namespace gstlrn
     for (Id isimu = 0, nbsimu = getNbSimu(); isimu < nbsimu; isimu++)
     {
       if (getVerbose()) message(">>> computing simulation %d\n", isimu + 1);
-      for (auto& v: tabOut) v.fill(0.);
-      if (_isConditional())
-        for (auto& v: tabIn) v.fill(0.);
+      tabOut.fill(0.);
+      if (_isConditional()) tabIn.fill(0.);
 
       law_set_random_seed(getSeedPerSimu(isimu));
 
@@ -198,7 +197,7 @@ namespace gstlrn
     Id isimu,
     double delta,
     const VectorBool& activeArray,
-    VectorVectorDouble& tab)
+    MatrixDense& tab)
   {
     Id jsimu;
     Id ndim = dbgrd->getNDim();
@@ -206,8 +205,8 @@ namespace gstlrn
 
     // Core allocation
     VectorBool activeLoc; // Not used
-    VectorVectorDouble tab1;
-    VectorVectorDouble tab2;
+    MatrixDense tab1;
+    MatrixDense tab2;
     _allocateForOneSimulation(dbgrd, 1, activeLoc, tab1, false);
     _allocateForOneSimulation(dbgrd, 1, activeLoc, tab2, false);
 
@@ -244,7 +243,7 @@ namespace gstlrn
       for (Id iech = 0; iech < dbgrd->getNSample(); iech++)
       {
         if (!activeArray[iech]) continue;
-        tab[idim][iech] = (tab2[0][iech] - tab1[0][iech]) / delta;
+        tab(iech, idim) = (tab2(iech, 0) - tab1(iech, 0)) / delta;
       }
     }
   }
@@ -270,7 +269,7 @@ namespace gstlrn
     Id isimu,
     double delta,
     const VectorBool& activeArray,
-    VectorVectorDouble& tab)
+    MatrixDense& tab)
   {
     Id icase = 0;
     auto nvar = getNVar();
@@ -305,17 +304,17 @@ namespace gstlrn
    *****************************************************************************/
   void ACalcSimuGaussian::_correctMean(
     const VectorBool& activeArray,
-    VectorVectorDouble& tab)
+    MatrixDense& tab)
   {
     if (_getFlagBayes()) return;
-    Id nech = tab[0].size();
+    Id nech = tab.getNRows();
 
     for (Id ivar = 0, nvar = getNVar(); ivar < nvar; ivar++)
     {
       double mean = getModelGeneric()->getMean(ivar);
       if (FFFF(mean)) continue;
       for (Id iech = 0; iech < nech; iech++)
-        if (activeArray[iech]) tab[ivar][iech] += mean;
+        if (activeArray[iech]) tab(iech, ivar) += mean;
     }
   }
 
@@ -357,7 +356,7 @@ namespace gstlrn
   void ACalcSimuGaussian::_convertToDifference(
     Id isimu,
     const VectorBool& activeArray,
-    VectorVectorDouble& tab)
+    MatrixDense& tab)
   {
     auto* dbin = getDbin();
     auto nvar = getNVar();
@@ -397,12 +396,12 @@ namespace gstlrn
             zvar = dbin->getValue(RoleID(ERole::Z, ivar), iech);
           }
 
-          double simval = tab[ivar][iech];
+          double simval = tab(iech, ivar);
           if (_getFlagDGM())
             simval = r * simval + sqrt(1. - r * r) * law_gaussian();
 
           double simunc = (FFFF(zvar) || FFFF(simval)) ? TEST : simval - zvar;
-          tab[ivar][iech] = simunc;
+          tab(iech, ivar) = simunc;
         }
       }
     }
@@ -419,7 +418,7 @@ namespace gstlrn
       {
         if (!activeArray[iech]) continue;
         double zvar = dbin->getValue(colid, iech);
-        if (!FFFF(zvar)) tab[0][iech] -= zvar;
+        if (!FFFF(zvar)) tab(iech, 0) -= zvar;
       }
     }
   }
@@ -578,7 +577,7 @@ namespace gstlrn
   void ACalcSimuGaussian::_simulateNugget(
     Db* db,
     const VectorBool& activeArray,
-    VectorVectorDouble& tab)
+    MatrixDense& tab)
   {
     /* Do nothing if there is no nugget effect in the model */
     auto* modelLocal = dynamic_cast<Model*>(getModelGeneric());
@@ -604,7 +603,7 @@ namespace gstlrn
           if (!activeArray[iech]) continue;
           double nugget = law_gaussian();
           for (Id jvar = 0; jvar < nvar; jvar++)
-            tab[jvar][iech] += nugget * cova->getAic(ivar, jvar);
+            tab(iech, jvar) += nugget * cova->getAic(ivar, jvar);
         }
       }
     }
@@ -677,7 +676,7 @@ namespace gstlrn
     Db* db,
     Id isimu,
     const VectorBool& activeArray,
-    const VectorVectorDouble& tab) const
+    const MatrixDense& tab) const
   {
     auto nvar = getNVar();
     auto icase = _getIcase();
@@ -689,7 +688,7 @@ namespace gstlrn
       {
         auto colid = Db::buildColIDForSim(
           ELoc::SIMU, _getShift() + isimu, ivar, icase, nvar);
-        db->setValue(colid, iech, tab[ivar][iech]);
+        db->setValue(colid, iech, tab(iech, ivar));
       }
     }
   }
@@ -704,12 +703,12 @@ namespace gstlrn
     const Db* db,
     Id nvar,
     VectorBool& activeArray,
-    VectorVectorDouble& tab,
+    MatrixDense& tab,
     bool flagActive)
   {
     auto nech = db->getNSample();
-    tab.resize(nvar);
-    for (Id ivar = 0; ivar < nvar; ivar++) tab[ivar].fill(0., nech);
+    tab.resize(nech, nvar);
+    tab.fill(0.);
 
     if (flagActive) activeArray = db->getActiveArray();
   }
