@@ -51,9 +51,11 @@ jobs:
       run: |
         curl -OL https://pierre.guillou.net/data/gstlearn-1.12.0a1-cp314-cp314-linux_x86_64.whl
         ls -l
-        uv pip install *.whl
+        uv pip install ./"gstlearn-1.12.0a1-cp314-cp314-linux_x86_64.whl[plot,conv,doc]"
         uv run jupyter execute doc/courses/python/03_Graphics.ipynb
+        echo "ran through jupyter execute"
         uv run python python/run_test_ipynb.py doc/courses/python/03_Graphics.ipynb . html
+        echo "ran through run_test_ipynb"
         cmake --build ${{env.BUILD_DIR}} --parallel 3 --target build_courses
         PROJECT_FULL_VERSION=$(cmake --build ${{env.BUILD_DIR}} --target print_version | grep PROJECT_FULL_VERSION | cut -d "=" -f2 | xargs)
         echo "COURSES_FOLDER=${{env.BUILD_DIR}}/courses" >> "$GITHUB_ENV"
