@@ -80,11 +80,18 @@ jobs:
 
     - name: Compile the package
       run: |
-        cmake --build ${{env.BUILD_DIR}} --parallel 3
+        cmake --build ${{env.BUILD_DIR}} --parallel 3 --target python_build
+        cd ${{ env.BUILD_DIR }}/python/Release
+        uv build --wheel
+        mv dist/*.whl $GITHUB_WORKSPACE/
+        cd $GITHUB_WORKSPACE
+        ls -l
+        uv pip install *.whl
 
     - name: Build demonstration HTMLs and save generated folder name in the environment
       id: main_step
       run: |
+        uv run python python/run_test_ipynb.py doc/courses/python/03_Graphics.ipynb . html
         cmake --build ${{env.BUILD_DIR}} --parallel 3 --target build_courses
         PROJECT_FULL_VERSION=$(cmake --build ${{env.BUILD_DIR}} --target print_version | grep PROJECT_FULL_VERSION | cut -d "=" -f2 | xargs)
         echo "COURSES_FOLDER=${{env.BUILD_DIR}}/courses" >> "$GITHUB_ENV"
