@@ -1,26 +1,8 @@
 name: publish_courses
 
 on:
-  # Permit calling the workflow from outside (https://github.com/actions/runner/discussions/1884)
-  workflow_call:
-    inputs:
-      dry_publish:
-        description: 'Dry publish (no upload)'
-        type: boolean
-        required: false
-        default: true
-  # Permit manual trigger
-  workflow_dispatch:
-    inputs:
-      logLevel:
-        description: 'Manual'
-        required: false
-        default: ''
-      dry_publish:
-        description: 'Dry publish (no upload)'
-        type: boolean
-        required: false
-        default: false
+  push:
+    branches: [dev]
 
 env:
   CMAKE_BUILD_TYPE: Release
