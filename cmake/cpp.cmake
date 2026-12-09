@@ -62,8 +62,7 @@ if(BUILD_ASAN AND MSVC)
 endif()
 
 if(BUILD_ASAN)
-  add_compile_options(-ggdb -fsanitize=address)
-  add_link_options(-fsanitize=address)
+  add_compile_options(-ggdb)
 endif()
 
 message(STATUS "BUILD_ASAN="  ${BUILD_ASAN})
