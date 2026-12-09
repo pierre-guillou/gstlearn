@@ -790,6 +790,11 @@ namespace gstlrn
   VectorInt
     Polygons::_getHullIndices(const VectorDouble& x, const VectorDouble& y)
   {
+    std::cout << "Entering " << __FUNCTION__ << '\n';
+    std::cout << "x: " << x.size() << "\n  " << x << '\n';
+    std::cout << "y: " << y.size() << "\n  " << y << '\n';
+    std::cout << std::flush;
+
     Id number = static_cast<Id>(x.size());
     VectorInt index(number + 1);
 
@@ -850,6 +855,7 @@ namespace gstlrn
     index[np++] = index[0];
     index.resize(np);
 
+    std::cout << "Exiting " << __FUNCTION__ << std::endl;
     return index;
   }
 
