@@ -790,11 +790,6 @@ namespace gstlrn
   VectorInt
     Polygons::_getHullIndices(const VectorDouble& x, const VectorDouble& y)
   {
-    std::cout << "Entering " << __FUNCTION__ << '\n';
-    std::cout << "x: " << x.size() << "\n  " << x << '\n';
-    std::cout << "y: " << y.size() << "\n  " << y << '\n';
-    std::cout << std::flush;
-
     Id number = static_cast<Id>(x.size());
     VectorInt index(number + 1);
 
@@ -806,13 +801,13 @@ namespace gstlrn
     double yg = 0.;
     for (Id i = 0; i < number; i++)
     {
-      xg += x.at(i);
-      yg += y.at(i);
-      if (x.at(i) < x.at(rank)) rank = i;
+      xg += x[i];
+      yg += y[i];
+      if (x[i] < x[rank]) rank = i;
     }
     xg /= number;
     yg /= number;
-    index.at(0) = rank;
+    index[0] = rank;
     np++;
 
     /* Implicit loop for finding the other points of the convex hull */
@@ -820,8 +815,8 @@ namespace gstlrn
     for (;;)
     {
       double x2, x3, y2, y3;
-      double x1 = x.at(index.at(np - 1));
-      double y1 = y.at(index.at(np - 1));
+      double x1 = x[index[np - 1]];
+      double y1 = y[index[np - 1]];
       double x21 = xg - x1;
       double y21 = yg - y1;
 
@@ -832,19 +827,19 @@ namespace gstlrn
         y21 = y[i] - y1;
         rank = i;
       }
-      if (rank == index.at(0)) goto label_cont;
+      if (rank == index[0]) goto label_cont;
 
       /* Discard the previous point if on the line joining the current point */
       /* to the one before the previous one */
 
       if (np > 1)
       {
-        x1 = x.at(rank);
-        y1 = y.at(rank);
-        x2 = x.at(index.at(np - 1));
-        y2 = y.at(index.at(np - 1));
-        x3 = x.at(index.at(np - 2));
-        y3 = y.at(index.at(np - 2));
+        x1 = x[rank];
+        y1 = y[rank];
+        x2 = x[index[np - 1]];
+        y2 = y[index[np - 1]];
+        x3 = x[index[np - 2]];
+        y3 = y[index[np - 2]];
         if (ABS((x2 - x3) * (y1 - y3) - (x1 - x3) * (y2 - y3)) < EPSILON6) np--;
       }
       index.at(np) = rank;
@@ -852,10 +847,9 @@ namespace gstlrn
     }
 
   label_cont:
-    index.at(np++) = index.at(0);
+    index.at(np++) = index[0];
     index.resize(np);
 
-    std::cout << "Exiting " << __FUNCTION__ << std::endl;
     return index;
   }
 
