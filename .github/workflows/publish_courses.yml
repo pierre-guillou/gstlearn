@@ -46,12 +46,36 @@ jobs:
       run: |
         uv pip install numpy notebook matplotlib plotly pandas scipy dash scikit-sparse
 
+    - name: Install the customized SWIG from source
+      uses: fabien-ors/install-swig-unix-action@v1
+      with:
+        swig-root: ${{env.SWIG_ROOT}}
+        generator: "Unix Makefiles"
+
+    - name: Configure build directory
+      run: |
+        cmake \
+          -B${{ env.BUILD_DIR }} \
+          -DBUILD_PYTHON=ON \
+          -DSWIG_EXECUTABLE=${{env.SWIG_ROOT}}/bin/swig
+
+    - name: Compile the package
+      run: |
+        cmake --build ${{env.BUILD_DIR}} --parallel 3 --target python_build
+        cd ${{ env.BUILD_DIR }}/python/Release
+        uv build --wheel
+        mv dist/*.whl $GITHUB_WORKSPACE/
+        cd $GITHUB_WORKSPACE
+        ls -l
+        uv pip install *.whl
+
+    - uses: actions/upload-artifact@v6
+      with:
+        path: gstlearn-1.12.0a1-cp314-cp314-linux_x86_64.whl
+
     - name: Build demonstration HTMLs and save generated folder name in the environment
       id: main_step
       run: |
-        curl -OL https://pierre.guillou.net/data/gstlearn-1.12.0a1-cp314-cp314-linux_x86_64.whl
-        ls -l
-        uv pip install ./"gstlearn-1.12.0a1-cp314-cp314-linux_x86_64.whl[plot,conv,doc]"
         uv run doc/courses/python/03_Graphics.py
         echo "ran script"
         uv run jupyter execute doc/courses/python/03_Graphics.ipynb
