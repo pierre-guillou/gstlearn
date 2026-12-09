@@ -34,6 +34,7 @@ jobs:
           libpng-dev \
           libhdf5-dev \
           libnlopt-dev \
+          gdb \
           pandoc
 
     - name: Setup uv
@@ -77,7 +78,7 @@ jobs:
     - name: Build demonstration HTMLs and save generated folder name in the environment
       id: main_step
       run: |
-        uv run doc/courses/python/03_Graphics.py
+        uv run gdb -ex run -ex bt -ex quit --args python doc/courses/python/03_Graphics.py
         echo "ran script"
         uv run jupyter execute doc/courses/python/03_Graphics.ipynb
         echo "ran through jupyter execute"
